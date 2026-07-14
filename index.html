@@ -82,9 +82,9 @@
                 </div>
             </header>
             
-            <main class="main-content">
+            <main class="main-content" id="mainContent">
                 <section class="metrics-section" id="metricsSection">
-                    <article class="metric-card" data-metric="uptime">
+                    <article class="metric-card animate-in" data-metric="uptime">
                         <div class="metric-icon uptime">
                             <i class="fas fa-server"></i>
                         </div>
@@ -99,7 +99,7 @@
                         </div>
                     </article>
                     
-                    <article class="metric-card" data-metric="latency">
+                    <article class="metric-card animate-in" data-metric="latency">
                         <div class="metric-icon latency">
                             <i class="fas fa-clock"></i>
                         </div>
@@ -114,7 +114,7 @@
                         </div>
                     </article>
                     
-                    <article class="metric-card" data-metric="errors">
+                    <article class="metric-card animate-in" data-metric="errors">
                         <div class="metric-icon errors">
                             <i class="fas fa-bug"></i>
                         </div>
@@ -129,7 +129,7 @@
                         </div>
                     </article>
                     
-                    <article class="metric-card" data-metric="deploys">
+                    <article class="metric-card animate-in" data-metric="deploys">
                         <div class="metric-icon deploys">
                             <i class="fas fa-code-branch"></i>
                         </div>
@@ -193,8 +193,12 @@
         </div>
     </div>
     
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="toast-container" id="toastContainer"></div>
+    
     <div class="modal-overlay" id="modalOverlay">
-        <div class="modal" id="metricModal">
+        <div class="modal" id="metricModal" role="dialog" aria-modal="true">
             <div class="modal-header">
                 <h2 id="modalTitle">Detalhes da Métrica</h2>
                 <button class="modal-close" id="modalClose" aria-label="Fechar modal">

@@ -1,22 +1,22 @@
 const mockData = {
     metrics: {
         '7': {
-            uptime: { value: 99.9, trend: '+0.2%', positive: true },
-            latency: { value: 142, trend: '-8ms', positive: true },
-            errors: { value: 0.12, trend: '-0.05%', positive: true },
-            deploys: { value: 47, trend: '+12', positive: true }
+            uptime: { value: 99.9, trend: '+0.2%', positive: true, history: [99.8, 99.9, 99.7, 100, 99.9, 100, 99.9] },
+            latency: { value: 142, trend: '-8ms', positive: true, history: [155, 148, 145, 140, 138, 135, 142] },
+            errors: { value: 0.12, trend: '-0.05%', positive: true, history: [0.18, 0.15, 0.14, 0.13, 0.11, 0.10, 0.12] },
+            deploys: { value: 47, trend: '+12', positive: true, history: [5, 8, 6, 9, 7, 6, 6] }
         },
         '30': {
-            uptime: { value: 99.8, trend: '+0.1%', positive: true },
-            latency: { value: 156, trend: '+12ms', positive: false },
-            errors: { value: 0.18, trend: '+0.03%', positive: false },
-            deploys: { value: 189, trend: '+34', positive: true }
+            uptime: { value: 99.8, trend: '+0.1%', positive: true, history: [99.7, 99.8, 99.6, 99.9, 99.8, 99.7, 99.8] },
+            latency: { value: 156, trend: '+12ms', positive: false, history: [142, 148, 152, 155, 158, 160, 156] },
+            errors: { value: 0.18, trend: '+0.03%', positive: false, history: [0.14, 0.15, 0.16, 0.17, 0.19, 0.20, 0.18] },
+            deploys: { value: 189, trend: '+34', positive: true, history: [25, 28, 30, 27, 32, 24, 23] }
         },
         '90': {
-            uptime: { value: 99.7, trend: '-0.1%', positive: false },
-            latency: { value: 168, trend: '+24ms', positive: false },
-            errors: { value: 0.21, trend: '+0.06%', positive: false },
-            deploys: { value: 542, trend: '+89', positive: true }
+            uptime: { value: 99.7, trend: '-0.1%', positive: false, history: [99.8, 99.7, 99.6, 99.8, 99.7, 99.6, 99.7] },
+            latency: { value: 168, trend: '+24ms', positive: false, history: [145, 152, 158, 162, 165, 170, 168] },
+            errors: { value: 0.21, trend: '+0.06%', positive: false, history: [0.15, 0.17, 0.18, 0.19, 0.20, 0.22, 0.21] },
+            deploys: { value: 542, trend: '+89', positive: true, history: [55, 62, 58, 65, 70, 68, 64] }
         }
     },
     
@@ -153,6 +153,7 @@ function updateMetrics() {
         const valueElement = card.querySelector('.metric-value');
         const trendElement = card.querySelector('.metric-trend');
         
+        valueElement.dataset.target = metricData.value;
         const targetValue = parseFloat(valueElement.dataset.target);
         animateValue(valueElement, 0, targetValue, 1000);
         
@@ -369,6 +370,8 @@ function showMetricModal(metricType) {
     
     title.textContent = `Detalhes: ${metricNames[metricType]}`;
     
+    const sparklineId = `sparkline-${metricType}`;
+    
     body.innerHTML = `
         <div class="modal-stat">
             <span class="modal-stat-label">Valor Atual</span>
@@ -386,14 +389,100 @@ function showMetricModal(metricType) {
             <span class="modal-stat-label">Status</span>
             <span class="modal-stat-value">${metricData.positive ? 'Positivo' : 'Atenção'}</span>
         </div>
+        <div class="modal-chart-container">
+            <div class="modal-chart-title">Últimos 7 registros</div>
+            <div class="modal-mini-chart">
+                <canvas id="${sparklineId}"></canvas>
+            </div>
+        </div>
     `;
     
     overlay.classList.add('active');
+    
+    setTimeout(() => {
+        createSparkline(sparklineId, metricData.history, metricType);
+    }, 100);
+}
+
+function createSparkline(canvasId, data, metricType) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    
+    const colors = {
+        uptime: '#10b981',
+        latency: '#6366f1',
+        errors: '#ef4444',
+        deploys: '#f59e0b'
+    };
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map((_, i) => i + 1),
+            datasets: [{
+                data: data,
+                borderColor: colors[metricType],
+                backgroundColor: colors[metricType] + '20',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 3,
+                pointBackgroundColor: colors[metricType]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    padding: 8,
+                    displayColors: false
+                }
+            },
+            scales: {
+                x: { display: false },
+                y: { display: false }
+            }
+        }
+    });
 }
 
 function closeModal() {
     const overlay = document.getElementById('modalOverlay');
     overlay.classList.remove('active');
+}
+
+function showToast(type, title, message) {
+    const container = document.getElementById('toastContainer');
+    
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    
+    const icons = {
+        success: 'fa-check',
+        info: 'fa-info'
+    };
+    
+    toast.innerHTML = `
+        <div class="toast-icon ${type}">
+            <i class="fas ${icons[type]}"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
 }
 
 function setupEventListeners() {
@@ -407,12 +496,22 @@ function setupEventListeners() {
             
             updateMetrics();
             updateCharts();
+            
+            showToast('info', 'Período alterado', `Exibindo dados dos últimos ${currentPeriod} dias`);
         });
     });
     
     document.querySelectorAll('.metric-card').forEach(card => {
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
         card.addEventListener('click', () => {
             showMetricModal(card.dataset.metric);
+        });
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                showMetricModal(card.dataset.metric);
+            }
         });
     });
     
@@ -432,14 +531,20 @@ function setupEventListeners() {
     const menuToggle = document.querySelector('.menu-toggle');
     const sidebar = document.querySelector('.sidebar');
     const sidebarToggle = document.querySelector('.sidebar-toggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
     
     menuToggle.addEventListener('click', () => {
         sidebar.classList.add('active');
+        sidebarOverlay.classList.add('active');
     });
     
-    sidebarToggle.addEventListener('click', () => {
+    const closeSidebar = () => {
         sidebar.classList.remove('active');
-    });
+        sidebarOverlay.classList.remove('active');
+    };
+    
+    sidebarToggle.addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
     
     document.getElementById('refreshBtn').addEventListener('click', (e) => {
         const btn = e.currentTarget;
@@ -449,6 +554,7 @@ function setupEventListeners() {
             btn.classList.remove('spinning');
             updateMetrics();
             updateCharts();
+            showToast('success', 'Dados atualizados', 'As métricas foram atualizadas com sucesso');
         }, 1000);
     });
     
