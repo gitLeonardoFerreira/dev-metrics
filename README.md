@@ -2,7 +2,7 @@
 
 Dashboard interativo de métricas de desenvolvimento com visualizações gráficas, tema escuro/claro e dados simulados.
 
-![DevMetrics Preview](https://via.placeholder.com/1200x630/6366f1/ffffff?text=DevMetrics+Dashboard)
+![DevMetrics Preview](https://gitleonardoferreira.github.io/dev-metrics/)
 
 ## 🚀 [Demo ao Vivo](https://SEU_USUARIO.github.io/SEU_REPOSITORIO/)
 
